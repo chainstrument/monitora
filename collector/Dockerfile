@@ -5,6 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     procps \
     coreutils \
     postgresql-client \
+    jq \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
