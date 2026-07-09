@@ -11,4 +11,5 @@ WORKDIR /app
 COPY scripts/ ./scripts/
 RUN chmod +x ./scripts/*.sh 2>/dev/null || true
 
-CMD ["bash"]
+# Placeholder entrypoint until the monitoring loop script lands (Epic 2)
+CMD ["tail", "-f", "/dev/null"]

@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: monitora
+      POSTGRES_PASSWORD: monitora
+      POSTGRES_DB: monitora
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - monitora
+
+  collector:
+    build: ./collector
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PGHOST: db
+      PGUSER: monitora
+      PGPASSWORD: monitora
+      PGDATABASE: monitora
+    networks:
+      - monitora
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PGHOST: db
+      PGUSER: monitora
+      PGPASSWORD: monitora
+      PGDATABASE: monitora
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3010:3000"
+    networks:
+      - monitora
+
+volumes:
+  db-data:
+
+networks:
+  monitora:
